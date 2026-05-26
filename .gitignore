@@ -2,7 +2,7 @@
 .idea/
 *.iml
 
-# Gradle / Kotlin build output
+# Gradle / Kotlin
 .gradle/
 **/.gradle/
 .kotlin/
