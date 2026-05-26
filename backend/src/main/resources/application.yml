@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: notes
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notes_db
+    username: notes_user
+    password: notes_password
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  flyway:
+    enabled: true
+
+server:
+  port: 8080

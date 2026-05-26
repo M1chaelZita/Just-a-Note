@@ -2,11 +2,15 @@
 .idea/
 *.iml
 
-# Gradle
+# Gradle / Kotlin build output
 .gradle/
+**/.gradle/
+.kotlin/
+**/.kotlin/
 build/
+**/build/
 
-# Node
+# Node / React
 node_modules/
 dist/
 
