@@ -15,7 +15,7 @@ class User(
     val email: String,
 
     @Column(name = "password_hash", nullable = false)
-    val passwordHash: String,
+    val passwordHash: String?,
 
     @Column(name = "created_at", nullable = false)
     val createdAt: LocalDateTime = LocalDateTime.now()
