@@ -1,6 +1,7 @@
 package cz.zitamichael.notes.config
 
 import cz.zitamichael.notes.model.User
+import io.jsonwebtoken.Claims
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
 import org.springframework.stereotype.Service
@@ -25,5 +26,26 @@ class JwtService {
             .expiration(expiration)
             .signWith(signingKey)
             .compact()
+    }
+
+    fun extractEmail(token: String): String {
+        return extractAllClaims(token).subject
+    }
+
+    fun isTokenValid(token: String): Boolean {
+        return try {
+            val claims = extractAllClaims(token)
+            claims.expiration.after(Date())
+        } catch (exception: Exception) {
+            false
+        }
+    }
+
+    private fun extractAllClaims(token: String): Claims {
+        return Jwts.parser()
+            .verifyWith(signingKey)
+            .build()
+            .parseSignedClaims(token)
+            .payload
     }
 }
