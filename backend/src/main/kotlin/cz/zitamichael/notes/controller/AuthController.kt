@@ -1,7 +1,7 @@
 package cz.zitamichael.notes.controller
 
 import cz.zitamichael.notes.dto.AuthResponse
-import cz.zitamichael.notes.auth.AuthService
+import cz.zitamichael.notes.service.AuthService
 import cz.zitamichael.notes.dto.LoginRequest
 import cz.zitamichael.notes.dto.RegisterRequest
 import org.springframework.http.HttpStatus

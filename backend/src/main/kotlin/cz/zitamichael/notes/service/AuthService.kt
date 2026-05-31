@@ -1,4 +1,4 @@
-package cz.zitamichael.notes.auth
+package cz.zitamichael.notes.service
 
 import cz.zitamichael.notes.config.JwtService
 import cz.zitamichael.notes.dto.AuthResponse
