@@ -12,11 +12,15 @@ build/
 
 # Node / React
 node_modules/
+**/node_modules/
 dist/
+**/dist/
 
 # Environment
 .env
 .env.local
+**/.env
+**/.env.local
 
 # OS
 .DS_Store
