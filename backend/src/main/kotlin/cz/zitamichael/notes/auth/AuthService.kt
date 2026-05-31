@@ -1,6 +1,9 @@
 package cz.zitamichael.notes.auth
 
 import cz.zitamichael.notes.config.JwtService
+import cz.zitamichael.notes.dto.AuthResponse
+import cz.zitamichael.notes.dto.LoginRequest
+import cz.zitamichael.notes.dto.RegisterRequest
 import cz.zitamichael.notes.model.User
 import cz.zitamichael.notes.repository.UserRepository
 import org.springframework.security.crypto.password.PasswordEncoder

@@ -1,4 +1,4 @@
-package cz.zitamichael.notes.auth
+package cz.zitamichael.notes.dto
 
 data class RegisterRequest(
     val email: String,

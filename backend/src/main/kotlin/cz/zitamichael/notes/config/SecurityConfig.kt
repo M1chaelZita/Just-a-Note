@@ -27,7 +27,6 @@ class SecurityConfig(
                 it.requestMatchers(
                     "/api/auth/register",
                     "/api/auth/login",
-                    "/api/notes/test"
                 ).permitAll()
 
                 it.anyRequest().authenticated()
