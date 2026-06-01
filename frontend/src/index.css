@@ -492,10 +492,9 @@ h3 {
 
 .notes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 360px));
+  grid-template-columns: repeat(3, 1fr);
   gap: 22px;
   margin-top: 0;
-  justify-content: space-between;
 }
 
 .note-card {
@@ -811,7 +810,7 @@ h3 {
   }
 
   .notes-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
