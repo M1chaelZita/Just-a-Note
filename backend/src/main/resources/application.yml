@@ -3,9 +3,9 @@ spring:
     name: notes
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/notes_db
-    username: notes_user
-    password: notes_password
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/notes_db}
+    username: ${SPRING_DATASOURCE_USERNAME:notes_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:notes_password}
     driver-class-name: org.postgresql.Driver
 
   jpa:
