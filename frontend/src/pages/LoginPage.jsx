@@ -21,7 +21,7 @@ function LoginPage({ theme, toggleTheme }) {
 
             localStorage.setItem("token", response.data.token);
             navigate("/notes");
-        } catch (error) {
+        } catch {
             setError("Invalid email or password.");
         }
     }
@@ -32,15 +32,22 @@ function LoginPage({ theme, toggleTheme }) {
                 <div className="top-bar">
                     <span className="logo">Notes</span>
 
-                    <button type="button" className="ghost-button" onClick={toggleTheme}>
-                        {theme === "dark" ? "Light" : "Dark"}
+                    <button
+                        type="button"
+                        className="theme-button auth-theme-button"
+                        onClick={toggleTheme}
+                    >
+            <span className="theme-icon">
+              {theme === "dark" ? "☀️" : "🌙"}
+            </span>
+                        <span>{theme === "dark" ? "Light" : "Dark"}</span>
                     </button>
                 </div>
 
                 <h1>Welcome back</h1>
                 <p className="subtitle">Log in to manage your notes.</p>
 
-                <form onSubmit={handleSubmit} className="form">
+                <form onSubmit={handleSubmit} className="form auth-form">
                     <input
                         type="email"
                         placeholder="Email"
@@ -62,7 +69,7 @@ function LoginPage({ theme, toggleTheme }) {
 
                 {error && <p className="error">{error}</p>}
 
-                <p>
+                <p className="auth-switch">
                     No account? <Link to="/register">Register</Link>
                 </p>
             </section>

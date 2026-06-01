@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/api";
 
@@ -9,17 +9,36 @@ function NotesPage({ theme, toggleTheme }) {
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [editingNoteId, setEditingNoteId] = useState(null);
+    const [selectedNote, setSelectedNote] = useState(null);
+    const [noteToDelete, setNoteToDelete] = useState(null);
+    const [highlightedNoteId, setHighlightedNoteId] = useState(null);
+    const [searchQuery, setSearchQuery] = useState("");
     const [error, setError] = useState("");
 
     useEffect(() => {
         loadNotes();
     }, []);
 
+    const searchResults = useMemo(() => {
+        const query = searchQuery.trim().toLowerCase();
+
+        if (!query) {
+            return [];
+        }
+
+        return notes.filter((note) => {
+            return (
+                note.title.toLowerCase().includes(query) ||
+                note.content.toLowerCase().includes(query)
+            );
+        });
+    }, [notes, searchQuery]);
+
     async function loadNotes() {
         try {
             const response = await api.get("/notes");
             setNotes(response.data);
-        } catch (error) {
+        } catch {
             setError("Failed to load notes. Please log in again.");
         }
     }
@@ -45,15 +64,21 @@ function NotesPage({ theme, toggleTheme }) {
             setEditingNoteId(null);
 
             await loadNotes();
-        } catch (error) {
+        } catch {
             setError("Failed to save note.");
         }
     }
 
     function startEditing(note) {
+        setSelectedNote(null);
         setEditingNoteId(note.id);
         setTitle(note.title);
         setContent(note.content);
+
+        document.getElementById("editor")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
     }
 
     function cancelEditing() {
@@ -62,13 +87,37 @@ function NotesPage({ theme, toggleTheme }) {
         setContent("");
     }
 
-    async function deleteNote(id) {
+    function askDelete(note) {
+        setNoteToDelete(note);
+    }
+
+    async function confirmDelete() {
+        if (!noteToDelete) {
+            return;
+        }
+
         try {
-            await api.delete(`/notes/${id}`);
+            await api.delete(`/notes/${noteToDelete.id}`);
+            setNoteToDelete(null);
+            setSelectedNote(null);
             await loadNotes();
-        } catch (error) {
+        } catch {
             setError("Failed to delete note.");
         }
+    }
+
+    function scrollToNote(id) {
+        setHighlightedNoteId(id);
+        setSearchQuery("");
+
+        document.getElementById(`note-${id}`)?.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+        });
+
+        setTimeout(() => {
+            setHighlightedNoteId(null);
+        }, 1400);
     }
 
     function logout() {
@@ -77,138 +126,259 @@ function NotesPage({ theme, toggleTheme }) {
     }
 
     return (
-        <main className="app-shell">
-            <aside className="sidebar">
-                <div>
-                    <div className="sidebar-logo">Notes</div>
-                    <p className="sidebar-text">
-                        A simple workspace for your personal notes.
-                    </p>
-                </div>
+        <main className="notes-page">
+            <div className="floating-actions">
+                <button type="button" className="theme-button" onClick={toggleTheme}>
+                    <span className="theme-icon">{theme === "dark" ? "☀️" : "🌙"}</span>
+                    <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+                </button>
 
-                <nav className="sidebar-nav">
-                    <a className="sidebar-link active" href="#notes">
-                        All notes
-                    </a>
-                    <a className="sidebar-link" href="#editor">
-                        {editingNoteId ? "Edit note" : "New note"}
-                    </a>
-                </nav>
+                <button type="button" className="danger-button" onClick={logout}>
+                    Logout
+                </button>
+            </div>
 
-                <div className="sidebar-footer">
-                    <button type="button" className="ghost-button" onClick={toggleTheme}>
-                        {theme === "dark" ? "Light mode" : "Dark mode"}
-                    </button>
-
-                    <button type="button" className="danger-button" onClick={logout}>
-                        Logout
-                    </button>
-                </div>
-            </aside>
-
-            <section className="dashboard">
-                <header className="dashboard-header">
+            <div className="notes-layout">
+                <aside className="sidebar">
                     <div>
-                        <p className="eyebrow">Personal workspace</p>
-                        <h1>My Notes</h1>
-                        <p className="subtitle">
-                            Create, edit and organize your notes in one place.
-                        </p>
+                        <div className="sidebar-logo">Note search</div>
+
+                        <div className="sidebar-search-area">
+                            <input
+                                className="sidebar-search"
+                                type="text"
+                                placeholder="Search notes..."
+                                value={searchQuery}
+                                onChange={(event) => setSearchQuery(event.target.value)}
+                            />
+
+                            {searchQuery.trim() && (
+                                <div className="search-results">
+                                    {searchResults.length === 0 ? (
+                                        <p className="search-empty">No notes found</p>
+                                    ) : (
+                                        searchResults.slice(0, 6).map((note) => (
+                                            <button
+                                                key={note.id}
+                                                type="button"
+                                                className="search-result"
+                                                onClick={() => scrollToNote(note.id)}
+                                            >
+                                                <span>{note.title}</span>
+                                            </button>
+                                        ))
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
-                    <div className="stats-card">
-                        <span className="stats-number">{notes.length}</span>
-                        <span className="stats-label">
-              {notes.length === 1 ? "note" : "notes"}
-            </span>
-                    </div>
-                </header>
+                    <p className="sidebar-helper">
+                        Click a search result to jump directly to the note.
+                    </p>
+                </aside>
 
-                <section id="editor" className="editor-card">
-                    <div className="section-heading">
-                        <div>
-                            <p className="eyebrow">
-                                {editingNoteId ? "Editing" : "Create"}
-                            </p>
-                            <h2>{editingNoteId ? "Edit note" : "Create note"}</h2>
+                <section className="main-area">
+                    <div className="top-cards">
+                        <header className="dashboard-header">
+                            <div>
+                                <p className="eyebrow">Personal workspace</p>
+                                <h1>My Notes</h1>
+                                <p className="subtitle">
+                                    Create, edit and organize your notes in one place.
+                                </p>
+                            </div>
+
+                            <div className="overview-grid">
+                                <div className="overview-card">
+                                    <span className="overview-number">{notes.length}</span>
+                                    <span className="overview-label">
+                    {notes.length === 1 ? "note saved" : "notes saved"}
+                  </span>
+                                </div>
+
+                                <div className="overview-card">
+                                    <span className="overview-icon">⌕</span>
+                                    <span className="overview-label">
+                    Use search to quickly find a note.
+                  </span>
+                                </div>
+                            </div>
+                        </header>
+
+                        <section id="editor" className="editor-card">
+                            <div className="section-heading">
+                                <div>
+                                    <p className="eyebrow">
+                                        {editingNoteId ? "Editing" : "Create"}
+                                    </p>
+                                    <h2>{editingNoteId ? "Edit note" : "Create note"}</h2>
+                                </div>
+
+                                {editingNoteId && (
+                                    <button
+                                        type="button"
+                                        className="ghost-button"
+                                        onClick={cancelEditing}
+                                    >
+                                        Cancel
+                                    </button>
+                                )}
+                            </div>
+
+                            <form onSubmit={handleSubmit} className="form editor-form">
+                                <input
+                                    type="text"
+                                    placeholder="Note title"
+                                    value={title}
+                                    onChange={(event) => setTitle(event.target.value)}
+                                    required
+                                />
+
+                                <textarea
+                                    placeholder="Write your note here..."
+                                    value={content}
+                                    onChange={(event) => setContent(event.target.value)}
+                                    required
+                                />
+
+                                <button type="submit">
+                                    {editingNoteId ? "Save changes" : "Create note"}
+                                </button>
+                            </form>
+                        </section>
+                    </div>
+
+                    {error && <p className="error">{error}</p>}
+
+                    <section id="notes" className="notes-section">
+                        <div className="section-heading">
+                            <div>
+                                <p className="eyebrow">Collection</p>
+                                <h2>All notes</h2>
+                            </div>
                         </div>
 
-                        {editingNoteId && (
+                        <div className="notes-grid">
+                            {notes.length === 0 ? (
+                                <div className="note-card empty-card">
+                                    <h3>No notes yet</h3>
+                                    <p>Create your first note using the form above.</p>
+                                </div>
+                            ) : (
+                                notes.map((note) => (
+                                    <article
+                                        id={`note-${note.id}`}
+                                        key={note.id}
+                                        className={`note-card clickable-card ${
+                                            highlightedNoteId === note.id ? "highlighted-note" : ""
+                                        }`}
+                                        onClick={() => setSelectedNote(note)}
+                                    >
+                                        <div>
+                                            <h3>{note.title}</h3>
+                                            <p>{note.content}</p>
+                                        </div>
+
+                                        <div
+                                            className="note-actions"
+                                            onClick={(event) => event.stopPropagation()}
+                                        >
+                                            <button type="button" onClick={() => startEditing(note)}>
+                                                Edit
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="danger-button"
+                                                onClick={() => askDelete(note)}
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </article>
+                                ))
+                            )}
+                        </div>
+                    </section>
+                </section>
+            </div>
+
+            {noteToDelete && (
+                <div className="modal-backdrop" onClick={() => setNoteToDelete(null)}>
+                    <div
+                        className="modal-card small-modal"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <p className="eyebrow">Confirm delete</p>
+                        <h2>Are you sure you wanna delete “{noteToDelete.title}”?</h2>
+
+                        <div className="modal-actions">
                             <button
                                 type="button"
-                                className="ghost-button"
-                                onClick={cancelEditing}
+                                className="cancel-button"
+                                onClick={() => setNoteToDelete(null)}
                             >
                                 Cancel
                             </button>
-                        )}
-                    </div>
 
-                    <form onSubmit={handleSubmit} className="form">
-                        <input
-                            type="text"
-                            placeholder="Note title"
-                            value={title}
-                            onChange={(event) => setTitle(event.target.value)}
-                            required
-                        />
-
-                        <textarea
-                            placeholder="Write your note here..."
-                            value={content}
-                            onChange={(event) => setContent(event.target.value)}
-                            required
-                        />
-
-                        <button type="submit">
-                            {editingNoteId ? "Save changes" : "Create note"}
-                        </button>
-                    </form>
-                </section>
-
-                {error && <p className="error">{error}</p>}
-
-                <section id="notes">
-                    <div className="section-heading">
-                        <div>
-                            <p className="eyebrow">Collection</p>
-                            <h2>All notes</h2>
+                            <button
+                                type="button"
+                                className="danger-button"
+                                onClick={confirmDelete}
+                            >
+                                Delete note
+                            </button>
                         </div>
                     </div>
+                </div>
+            )}
 
-                    <div className="notes-grid">
-                        {notes.length === 0 ? (
-                            <div className="note-card empty-card">
-                                <h3>No notes yet</h3>
-                                <p>Create your first note using the form above.</p>
+            {selectedNote && (
+                <div className="modal-backdrop" onClick={() => setSelectedNote(null)}>
+                    <div
+                        className="modal-card note-detail-modal"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            className="modal-close-button"
+                            onClick={() => setSelectedNote(null)}
+                            aria-label="Close note detail"
+                        >
+                            ×
+                        </button>
+
+                        <div className="modal-header">
+                            <div>
+                                <p className="eyebrow">Note detail</p>
+                                <h2>{selectedNote.title}</h2>
                             </div>
-                        ) : (
-                            notes.map((note) => (
-                                <article key={note.id} className="note-card">
-                                    <div>
-                                        <h3>{note.title}</h3>
-                                        <p>{note.content}</p>
-                                    </div>
+                        </div>
 
-                                    <div className="note-actions">
-                                        <button type="button" onClick={() => startEditing(note)}>
-                                            Edit
-                                        </button>
+                        <div className="note-detail-body">
+                            <p className="note-detail-content">{selectedNote.content}</p>
+                        </div>
 
-                                        <button
-                                            type="button"
-                                            className="danger-button"
-                                            onClick={() => deleteNote(note.id)}
-                                        >
-                                            Delete
-                                        </button>
-                                    </div>
-                                </article>
-                            ))
-                        )}
+                        <div className="modal-actions">
+                            <button type="button" onClick={() => startEditing(selectedNote)}>
+                                Edit note
+                            </button>
+
+                            <button
+                                type="button"
+                                className="danger-button"
+                                onClick={() => {
+                                    setSelectedNote(null);
+                                    askDelete(selectedNote);
+                                }}
+                            >
+                                Delete
+                            </button>
+                        </div>
                     </div>
-                </section>
-            </section>
+                </div>
+            )}
         </main>
     );
 }

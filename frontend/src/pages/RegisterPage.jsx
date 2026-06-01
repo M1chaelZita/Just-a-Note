@@ -21,7 +21,7 @@ function RegisterPage({ theme, toggleTheme }) {
 
             localStorage.setItem("token", response.data.token);
             navigate("/notes");
-        } catch (error) {
+        } catch {
             setError("Registration failed.");
         }
     }
@@ -32,15 +32,22 @@ function RegisterPage({ theme, toggleTheme }) {
                 <div className="top-bar">
                     <span className="logo">Notes</span>
 
-                    <button type="button" className="ghost-button" onClick={toggleTheme}>
-                        {theme === "dark" ? "Light" : "Dark"}
+                    <button
+                        type="button"
+                        className="theme-button auth-theme-button"
+                        onClick={toggleTheme}
+                    >
+            <span className="theme-icon">
+              {theme === "dark" ? "☀️" : "🌙"}
+            </span>
+                        <span>{theme === "dark" ? "Light" : "Dark"}</span>
                     </button>
                 </div>
 
                 <h1>Create account</h1>
                 <p className="subtitle">Start saving your notes securely.</p>
 
-                <form onSubmit={handleSubmit} className="form">
+                <form onSubmit={handleSubmit} className="form auth-form">
                     <input
                         type="email"
                         placeholder="Email"
@@ -60,11 +67,9 @@ function RegisterPage({ theme, toggleTheme }) {
                     <button type="submit">Register</button>
                 </form>
 
-                {error && <p className="erro
+                {error && <p className="error">{error}</p>}
 
-                r">{error}</p>}
-
-                <p>
+                <p className="auth-switch">
                     Already have an account? <Link to="/login">Login</Link>
                 </p>
             </section>
