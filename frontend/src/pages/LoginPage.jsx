@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/api";
 
-function LoginPage() {
+function LoginPage({ theme, toggleTheme }) {
     const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
@@ -27,34 +27,45 @@ function LoginPage() {
     }
 
     return (
-        <main className="page">
-            <h1>Login</h1>
+        <main className="auth-page">
+            <section className="auth-card">
+                <div className="top-bar">
+                    <span className="logo">Notes</span>
 
-            <form onSubmit={handleSubmit} className="form">
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    required
-                />
+                    <button type="button" className="ghost-button" onClick={toggleTheme}>
+                        {theme === "dark" ? "Light" : "Dark"}
+                    </button>
+                </div>
 
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    required
-                />
+                <h1>Welcome back</h1>
+                <p className="subtitle">Log in to manage your notes.</p>
 
-                <button type="submit">Login</button>
-            </form>
+                <form onSubmit={handleSubmit} className="form">
+                    <input
+                        type="email"
+                        placeholder="Email"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        required
+                    />
 
-            {error && <p className="error">{error}</p>}
+                    <input
+                        type="password"
+                        placeholder="Password"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        required
+                    />
 
-            <p>
-                No account? <Link to="/register">Register</Link>
-            </p>
+                    <button type="submit">Login</button>
+                </form>
+
+                {error && <p className="error">{error}</p>}
+
+                <p>
+                    No account? <Link to="/register">Register</Link>
+                </p>
+            </section>
         </main>
     );
 }
