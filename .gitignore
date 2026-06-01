@@ -1,6 +1,7 @@
-# IntelliJ
+# IntelliJ / editors
 .idea/
 *.iml
+.vscode/
 
 # Gradle / Kotlin
 .gradle/
@@ -24,3 +25,11 @@ dist/
 
 # OS
 .DS_Storefrontend/.vite/
+
+# Logs
+*.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
