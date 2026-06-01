@@ -54,9 +54,20 @@
 }
 
 :root[data-theme="dark"] .ghost-button,
-:root[data-theme="dark"] .theme-button,
-:root[data-theme="dark"] .cancel-button {
+:root[data-theme="dark"] .theme-button {
   color: var(--text);
+}
+
+:root[data-theme="dark"] .auth-theme-button {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme="dark"] .auth-theme-button:hover {
+  background: #f9b17a;
+  color: #111827;
+  border-color: #f9b17a;
 }
 
 * {
@@ -204,6 +215,14 @@ h3 {
   margin-top: 22px;
 }
 
+.auth-form + .error {
+  margin-top: 14px;
+}
+
+.auth-form + .error + .auth-switch {
+  margin-top: 18px;
+}
+
 .auth-switch {
   margin-top: 18px;
   margin-bottom: 0;
@@ -243,7 +262,7 @@ h3 {
 }
 
 .sidebar {
-  height: 520px;
+  height: 480px;
   position: sticky;
   top: 32px;
   padding: 24px;
@@ -270,6 +289,10 @@ h3 {
 .sidebar-search-area {
   position: relative;
   margin-top: 20px;
+}
+
+.sidebar-search:hover {
+  border-color: rgba(249, 177, 122, 0.35);
 }
 
 .sidebar-search {
@@ -324,10 +347,30 @@ h3 {
   font-size: 14px;
 }
 
+/* Dark-mode search result fix */
+
+:root[data-theme="dark"] .search-results {
+  background: #252a46;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="dark"] .search-result {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .search-result:hover {
+  background: var(--primary);
+  color: #111827;
+}
+
+:root[data-theme="dark"] .search-empty {
+  color: #ffffff;
+}
+
 .main-area {
   min-width: 0;
   display: grid;
-  gap: 22px;
+  gap: 18px;
 }
 
 .top-cards {
@@ -348,7 +391,7 @@ h3 {
 }
 
 .dashboard-header {
-  min-height: 520px;
+  min-height: 480px;
   padding: 32px;
   display: flex;
   flex-direction: column;
@@ -402,7 +445,7 @@ h3 {
 }
 
 .editor-card {
-  min-height: 520px;
+  min-height: 480px;
   padding: 32px;
   display: flex;
   flex-direction: column;
@@ -432,8 +475,9 @@ h3 {
 
 .editor-card textarea {
   flex: 1;
-  min-height: 220px;
+  min-height: 260px;
   max-height: none;
+  line-height: 1.45;
 }
 
 /* Notes grid */
@@ -496,6 +540,7 @@ h3 {
 
 .note-card p {
   color: var(--muted);
+  font-size: 15px;
   line-height: 1.6;
   white-space: normal;
   display: -webkit-box;
@@ -570,14 +615,16 @@ h3 {
 }
 
 .cancel-button {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--primary);
+  background: linear-gradient(135deg, #f9b17a, #f59e64);
+  color: #111827;
+  border: 1px solid rgba(249, 177, 122, 0.75);
+  box-shadow: 0 12px 30px rgba(249, 177, 122, 0.14);
 }
 
 .cancel-button:hover {
-  background: var(--primary);
-  color: white;
+  background: linear-gradient(135deg, #ffc18f, #f9b17a);
+  color: #111827;
+  border-color: #ffc18f;
 }
 
 .danger-button {
@@ -592,6 +639,7 @@ h3 {
 }
 
 /* Logout button uses the same class in JSX, but we can target it by location */
+
 .floating-actions .danger-button {
   background: linear-gradient(135deg, #f07b7b, #ff9a8a);
   color: #111827;
@@ -640,7 +688,18 @@ h3 {
 }
 
 .small-modal {
-  width: min(100%, 460px);
+  width: min(100%, 520px);
+}
+
+.small-modal h2 {
+  max-width: 100%;
+  font-size: 22px;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
 }
 
 .modal-header {
@@ -838,4 +897,24 @@ h3 {
     font-size: 16px;
     line-height: 1.7;
   }
+}
+
+.auth-theme-button {
+  min-height: 42px;
+  padding: 9px 13px;
+  background: rgba(66, 71, 105, 0.08);
+  color: var(--text);
+  border: 1px solid rgba(66, 71, 105, 0.22);
+}
+
+.auth-theme-button:hover {
+  background: #676f9d;
+  color: #ffffff;
+  border-color: #676f9d;
+}
+
+.auth-theme-button .theme-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
 }

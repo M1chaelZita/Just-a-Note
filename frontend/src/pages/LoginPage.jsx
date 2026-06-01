@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/api";
+import { texts } from "../data/texts";
 
 function LoginPage({ theme, toggleTheme }) {
     const navigate = useNavigate();
@@ -8,6 +9,8 @@ function LoginPage({ theme, toggleTheme }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+
+    const isDarkTheme = theme === "dark";
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -22,7 +25,7 @@ function LoginPage({ theme, toggleTheme }) {
             localStorage.setItem("token", response.data.token);
             navigate("/notes");
         } catch {
-            setError("Invalid email or password.");
+            setError(texts.auth.loginError);
         }
     }
 
@@ -30,7 +33,7 @@ function LoginPage({ theme, toggleTheme }) {
         <main className="auth-page">
             <section className="auth-card">
                 <div className="top-bar">
-                    <span className="logo">Notes</span>
+                    <span className="logo">{texts.app.name}</span>
 
                     <button
                         type="button"
@@ -38,19 +41,19 @@ function LoginPage({ theme, toggleTheme }) {
                         onClick={toggleTheme}
                     >
             <span className="theme-icon">
-              {theme === "dark" ? "☀️" : "🌙"}
+              {isDarkTheme ? texts.theme.lightIcon : texts.theme.darkIcon}
             </span>
-                        <span>{theme === "dark" ? "Light" : "Dark"}</span>
+                        <span>{isDarkTheme ? texts.theme.light : texts.theme.dark}</span>
                     </button>
                 </div>
 
-                <h1>Welcome back</h1>
-                <p className="subtitle">Log in to manage your notes.</p>
+                <h1>{texts.auth.loginTitle}</h1>
+                <p className="subtitle">{texts.auth.loginSubtitle}</p>
 
                 <form onSubmit={handleSubmit} className="form auth-form">
                     <input
                         type="email"
-                        placeholder="Email"
+                        placeholder={texts.auth.emailPlaceholder}
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
                         required
@@ -58,19 +61,20 @@ function LoginPage({ theme, toggleTheme }) {
 
                     <input
                         type="password"
-                        placeholder="Password"
+                        placeholder={texts.auth.passwordPlaceholder}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
                         required
                     />
 
-                    <button type="submit">Login</button>
+                    <button type="submit">{texts.auth.loginButton}</button>
                 </form>
 
                 {error && <p className="error">{error}</p>}
 
                 <p className="auth-switch">
-                    No account? <Link to="/register">Register</Link>
+                    {texts.auth.noAccount}{" "}
+                    <Link to="/register">{texts.auth.registerLink}</Link>
                 </p>
             </section>
         </main>

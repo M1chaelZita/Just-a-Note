@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/api";
+import { texts } from "../data/texts";
 
 function NotesPage({ theme, toggleTheme }) {
     const navigate = useNavigate();
@@ -14,6 +15,8 @@ function NotesPage({ theme, toggleTheme }) {
     const [highlightedNoteId, setHighlightedNoteId] = useState(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [error, setError] = useState("");
+
+    const isDarkTheme = theme === "dark";
 
     useEffect(() => {
         loadNotes();
@@ -39,7 +42,7 @@ function NotesPage({ theme, toggleTheme }) {
             const response = await api.get("/notes");
             setNotes(response.data);
         } catch {
-            setError("Failed to load notes. Please log in again.");
+            setError(texts.notes.loadError);
         }
     }
 
@@ -65,7 +68,7 @@ function NotesPage({ theme, toggleTheme }) {
 
             await loadNotes();
         } catch {
-            setError("Failed to save note.");
+            setError(texts.notes.saveError);
         }
     }
 
@@ -102,7 +105,7 @@ function NotesPage({ theme, toggleTheme }) {
             setSelectedNote(null);
             await loadNotes();
         } catch {
-            setError("Failed to delete note.");
+            setError(texts.notes.deleteError);
         }
     }
 
@@ -129,25 +132,29 @@ function NotesPage({ theme, toggleTheme }) {
         <main className="notes-page">
             <div className="floating-actions">
                 <button type="button" className="theme-button" onClick={toggleTheme}>
-                    <span className="theme-icon">{theme === "dark" ? "☀️" : "🌙"}</span>
-                    <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+          <span className="theme-icon">
+            {isDarkTheme ? texts.theme.lightIcon : texts.theme.darkIcon}
+          </span>
+                    <span>
+            {isDarkTheme ? texts.theme.lightMode : texts.theme.darkMode}
+          </span>
                 </button>
 
                 <button type="button" className="danger-button" onClick={logout}>
-                    Logout
+                    {texts.actions.logout}
                 </button>
             </div>
 
             <div className="notes-layout">
                 <aside className="sidebar">
                     <div>
-                        <div className="sidebar-logo">Note search</div>
+                        <div className="sidebar-logo">{texts.notes.sidebarTitle}</div>
 
                         <div className="sidebar-search-area">
                             <input
                                 className="sidebar-search"
                                 type="text"
-                                placeholder="Search notes..."
+                                placeholder={texts.notes.searchPlaceholder}
                                 value={searchQuery}
                                 onChange={(event) => setSearchQuery(event.target.value)}
                             />
@@ -155,7 +162,7 @@ function NotesPage({ theme, toggleTheme }) {
                             {searchQuery.trim() && (
                                 <div className="search-results">
                                     {searchResults.length === 0 ? (
-                                        <p className="search-empty">No notes found</p>
+                                        <p className="search-empty">{texts.notes.searchEmpty}</p>
                                     ) : (
                                         searchResults.slice(0, 6).map((note) => (
                                             <button
@@ -173,34 +180,32 @@ function NotesPage({ theme, toggleTheme }) {
                         </div>
                     </div>
 
-                    <p className="sidebar-helper">
-                        Click a search result to jump directly to the note.
-                    </p>
+                    <p className="sidebar-helper">{texts.notes.sidebarHelper}</p>
                 </aside>
 
                 <section className="main-area">
                     <div className="top-cards">
                         <header className="dashboard-header">
                             <div>
-                                <p className="eyebrow">Personal workspace</p>
-                                <h1>My Notes</h1>
-                                <p className="subtitle">
-                                    Create, edit and organize your notes in one place.
-                                </p>
+                                <p className="eyebrow">{texts.notes.headerEyebrow}</p>
+                                <h1>{texts.notes.headerTitle}</h1>
+                                <p className="subtitle">{texts.notes.headerSubtitle}</p>
                             </div>
 
                             <div className="overview-grid">
                                 <div className="overview-card">
                                     <span className="overview-number">{notes.length}</span>
                                     <span className="overview-label">
-                    {notes.length === 1 ? "note saved" : "notes saved"}
+                    {notes.length === 1
+                        ? texts.notes.noteSaved
+                        : texts.notes.notesSaved}
                   </span>
                                 </div>
 
                                 <div className="overview-card">
                                     <span className="overview-icon">⌕</span>
                                     <span className="overview-label">
-                    Use search to quickly find a note.
+                    {texts.notes.searchHint}
                   </span>
                                 </div>
                             </div>
@@ -210,9 +215,15 @@ function NotesPage({ theme, toggleTheme }) {
                             <div className="section-heading">
                                 <div>
                                     <p className="eyebrow">
-                                        {editingNoteId ? "Editing" : "Create"}
+                                        {editingNoteId
+                                            ? texts.notes.editingEyebrow
+                                            : texts.notes.createEyebrow}
                                     </p>
-                                    <h2>{editingNoteId ? "Edit note" : "Create note"}</h2>
+                                    <h2>
+                                        {editingNoteId
+                                            ? texts.notes.editTitle
+                                            : texts.notes.createTitle}
+                                    </h2>
                                 </div>
 
                                 {editingNoteId && (
@@ -221,7 +232,7 @@ function NotesPage({ theme, toggleTheme }) {
                                         className="ghost-button"
                                         onClick={cancelEditing}
                                     >
-                                        Cancel
+                                        {texts.actions.cancel}
                                     </button>
                                 )}
                             </div>
@@ -229,21 +240,23 @@ function NotesPage({ theme, toggleTheme }) {
                             <form onSubmit={handleSubmit} className="form editor-form">
                                 <input
                                     type="text"
-                                    placeholder="Note title"
+                                    placeholder={texts.notes.noteTitlePlaceholder}
                                     value={title}
                                     onChange={(event) => setTitle(event.target.value)}
                                     required
                                 />
 
                                 <textarea
-                                    placeholder="Write your note here..."
+                                    placeholder={texts.notes.noteContentPlaceholder}
                                     value={content}
                                     onChange={(event) => setContent(event.target.value)}
                                     required
                                 />
 
                                 <button type="submit">
-                                    {editingNoteId ? "Save changes" : "Create note"}
+                                    {editingNoteId
+                                        ? texts.notes.saveButton
+                                        : texts.notes.createButton}
                                 </button>
                             </form>
                         </section>
@@ -254,16 +267,16 @@ function NotesPage({ theme, toggleTheme }) {
                     <section id="notes" className="notes-section">
                         <div className="section-heading">
                             <div>
-                                <p className="eyebrow">Collection</p>
-                                <h2>All notes</h2>
+                                <p className="eyebrow">{texts.notes.collectionEyebrow}</p>
+                                <h2>{texts.notes.collectionTitle}</h2>
                             </div>
                         </div>
 
                         <div className="notes-grid">
                             {notes.length === 0 ? (
                                 <div className="note-card empty-card">
-                                    <h3>No notes yet</h3>
-                                    <p>Create your first note using the form above.</p>
+                                    <h3>{texts.notes.emptyTitle}</h3>
+                                    <p>{texts.notes.emptyText}</p>
                                 </div>
                             ) : (
                                 notes.map((note) => (
@@ -285,7 +298,7 @@ function NotesPage({ theme, toggleTheme }) {
                                             onClick={(event) => event.stopPropagation()}
                                         >
                                             <button type="button" onClick={() => startEditing(note)}>
-                                                Edit
+                                                {texts.actions.edit}
                                             </button>
 
                                             <button
@@ -293,7 +306,7 @@ function NotesPage({ theme, toggleTheme }) {
                                                 className="danger-button"
                                                 onClick={() => askDelete(note)}
                                             >
-                                                Delete
+                                                {texts.actions.delete}
                                             </button>
                                         </div>
                                     </article>
@@ -310,8 +323,8 @@ function NotesPage({ theme, toggleTheme }) {
                         className="modal-card small-modal"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <p className="eyebrow">Confirm delete</p>
-                        <h2>Are you sure you wanna delete “{noteToDelete.title}”?</h2>
+                        <p className="eyebrow">{texts.notes.confirmDeleteEyebrow}</p>
+                        <h2>{texts.notes.confirmDeleteTitle(noteToDelete.title)}</h2>
 
                         <div className="modal-actions">
                             <button
@@ -319,7 +332,7 @@ function NotesPage({ theme, toggleTheme }) {
                                 className="cancel-button"
                                 onClick={() => setNoteToDelete(null)}
                             >
-                                Cancel
+                                {texts.actions.cancel}
                             </button>
 
                             <button
@@ -327,7 +340,7 @@ function NotesPage({ theme, toggleTheme }) {
                                 className="danger-button"
                                 onClick={confirmDelete}
                             >
-                                Delete note
+                                {texts.notes.deleteNoteButton}
                             </button>
                         </div>
                     </div>
@@ -344,14 +357,14 @@ function NotesPage({ theme, toggleTheme }) {
                             type="button"
                             className="modal-close-button"
                             onClick={() => setSelectedNote(null)}
-                            aria-label="Close note detail"
+                            aria-label={texts.notes.closeDetailLabel}
                         >
                             ×
                         </button>
 
                         <div className="modal-header">
                             <div>
-                                <p className="eyebrow">Note detail</p>
+                                <p className="eyebrow">{texts.notes.detailEyebrow}</p>
                                 <h2>{selectedNote.title}</h2>
                             </div>
                         </div>
@@ -362,7 +375,7 @@ function NotesPage({ theme, toggleTheme }) {
 
                         <div className="modal-actions">
                             <button type="button" onClick={() => startEditing(selectedNote)}>
-                                Edit note
+                                {texts.notes.editNoteButton}
                             </button>
 
                             <button
@@ -373,7 +386,7 @@ function NotesPage({ theme, toggleTheme }) {
                                     askDelete(selectedNote);
                                 }}
                             >
-                                Delete
+                                {texts.actions.delete}
                             </button>
                         </div>
                     </div>
